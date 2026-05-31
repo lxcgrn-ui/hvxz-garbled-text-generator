@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -316,8 +316,8 @@
 <body>
 
     <div class="studio-card">
-        <div class="lang-trigger" id="langBtn">EN</div>
-        <h1 class="app-title" id="titleText">hvxz 亂碼生成器</h1>
+        <div class="lang-trigger" id="langBtn">中文</div>
+        <h1 class="app-title" id="titleText">hvxz Garbled Generator</h1>
         
         <div class="display-container" id="outputField">--------</div>
         
@@ -325,14 +325,14 @@
             <label class="custom-checkbox">
                 <input type="checkbox" id="vectorToggle">
                 <div class="checkmark"></div>
-                <span class="label-text" id="labelText">加入特殊字母符號</span>
+                <span class="label-text" id="labelText">Include Special Characters</span>
             </label>
         </div>
         
-        <button class="action-trigger" id="actionBtn">隨機生成</button>
+        <button class="action-trigger" id="actionBtn">Generate</button>
     </div>
 
-    <div class="toast-container" id="toastNotice">已複製到剪貼簿</div>
+    <div class="toast-container" id="toastNotice">Copied to clipboard</div>
 
     <script>
         const outputField = document.getElementById('outputField');
@@ -344,11 +344,11 @@
         const toastNotice = document.getElementById('toastNotice');
 
         const dictionary = {
-            zh: { title: "hvxz 亂碼生成器", label: "加入特殊字母符號", btn: "隨機生成", toast: "已複製到剪貼簿" },
-            en: { title: "hvxz Garbled Generator", label: "Include Special Characters", btn: "Generate", toast: "Copied to clipboard" }
+            zh: { title: "hvxz 亂碼生成器", label: "加入特殊字母符號", btn: "隨機生成", toast: "已複製到剪貼簿", toggle: "EN" },
+            en: { title: "hvxz Garbled Generator", label: "Include Special Characters", btn: "Generate", toast: "Copied to clipboard", toggle: "中文" }
         };
 
-        let currentLang = 'zh';
+        let currentLang = 'en';
         let toastTimeout = null;
 
         const poolAlpha = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -387,7 +387,7 @@
 
         function toggleLanguage() {
             currentLang = currentLang === 'zh' ? 'en' : 'zh';
-            langBtn.textContent = currentLang === 'zh' ? 'EN' : '中文';
+            langBtn.textContent = dictionary[currentLang].toggle;
             titleText.textContent = dictionary[currentLang].title;
             labelText.textContent = dictionary[currentLang].label;
             actionBtn.textContent = dictionary[currentLang].btn;
