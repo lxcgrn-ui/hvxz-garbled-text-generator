@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>hvxz Garbled Generator</title>
+    <title>hvxz Premium Generator</title>
     <style>
-        /* 全域樣式與白灰調背景（微漸層才能顯現出玻璃效果） */
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
         }
 
         body {
@@ -18,154 +18,317 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
-            color: #495057;
+            background: radial-gradient(circle at 50% 50%, #f8f9fa 0%, #e9ecef 100%);
+            overflow: hidden;
+            perspective: 1000px;
         }
 
-        /* 核心玻璃外殼面板 */
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.4);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.6);
-            border-radius: 24px;
-            padding: 40px;
-            width: 380px;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
+        .studio-card {
+            position: relative;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(30px) saturate(120%);
+            -webkit-backdrop-filter: blur(30px) saturate(120%);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            border-radius: 32px;
+            padding: 64px 48px 48px 48px;
+            width: 560px;
+            box-shadow: 
+                0 4px 24px -1px rgba(0, 0, 0, 0.03),
+                0 24px 64px -12px rgba(0, 0, 0, 0.06),
+                inset 0 2px 4px 0 rgba(255, 255, 255, 0.4);
+            overflow: hidden;
+        }
+
+        .studio-card::before {
+            content: '';
+            position: absolute;
+            top: -150%; left: -150%;
+            width: 300%; height: 300%;
+            background: linear-gradient(45deg, rgba(255,255,255,0) 45%, rgba(255,255,255,0.25) 50%, rgba(255,255,255,0) 55%);
+            transform: rotate(15deg);
+            transition: transform 0.8s ease;
+            pointer-events: none;
+        }
+
+        .studio-card:hover::before {
+            transform: translate(30%, 30%) rotate(15deg);
+        }
+
+        .lang-trigger {
+            position: absolute;
+            top: 24px;
+            left: 28px;
+            padding: 6px 14px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            color: #6c757d;
+            background: rgba(255, 255, 255, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 100px;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow: hidden;
+        }
+
+        .lang-trigger::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: 0.4s;
+        }
+
+        .lang-trigger:hover::after {
+            left: 100%;
+        }
+
+        .lang-trigger:hover {
+            background: rgba(255, 255, 255, 0.6);
+            color: #212529;
+            border-color: rgba(255, 255, 255, 0.8);
+        }
+
+        .app-title {
+            font-size: 1.85rem;
+            font-weight: 700;
+            margin-bottom: 36px;
+            color: #1a1a1a;
+            letter-spacing: -0.02em;
             text-align: center;
         }
 
-        h1 {
-            font-size: 1.5rem;
+        .display-container {
+            position: relative;
+            background: rgba(255, 255, 255, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 20px;
+            padding: 24px;
+            font-size: 2.2rem;
+            font-family: "SF Mono", SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
             font-weight: 600;
-            margin-bottom: 24px;
-            color: #343a40;
-            letter-spacing: 1px;
-        }
-
-        /* 亂碼顯示區域（也是玻璃質感） */
-        .output-container {
-            background: rgba(255, 255, 255, 0.5);
-            border: 1px solid rgba(255, 255, 255, 0.4);
-            border-radius: 12px;
-            padding: 16px;
-            font-size: 1.4rem;
-            font-family: "Courier New", Courier, monospace;
-            font-weight: bold;
-            min-height: 60px;
+            min-height: 96px;
             display: flex;
             justify-content: center;
             align-items: center;
-            margin-bottom: 24px;
+            margin-bottom: 36px;
             color: #212529;
-            letter-spacing: 2px;
+            letter-spacing: 0.08em;
             word-break: break-all;
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.02);
+            overflow: hidden;
         }
 
-        /* 勾勾與標籤控制區 */
-        .control-group {
+        .display-container::after {
+            content: '';
+            position: absolute;
+            top: -50%; left: -60%;
+            width: 30%; height: 200%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%);
+            transform: rotate(25deg);
+            transition: all 0.6s ease;
+        }
+
+        .display-container:hover::after {
+            left: 130%;
+        }
+
+        .config-wrapper {
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 10px;
-            margin-bottom: 28px;
-            font-size: 0.95rem;
-            color: #6c757d;
-            cursor: pointer;
+            margin-bottom: 40px;
             user-select: none;
         }
 
-        .control-group input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
+        .custom-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 14px;
             cursor: pointer;
-            accent-color: #6c757d; /* 灰色系勾勾 */
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 100px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
         }
 
-        /* 隨機生成按鈕 */
-        .btn-generate {
-            width: 100%;
-            padding: 14px;
+        .custom-checkbox::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: 0.5s;
+        }
+
+        .custom-checkbox:hover::after {
+            left: 100%;
+        }
+
+        .custom-checkbox:hover {
+            background: rgba(255, 255, 255, 0.4);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .custom-checkbox input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+            height: 0; width: 0;
+        }
+
+        .checkmark {
+            position: relative;
+            width: 22px;
+            height: 22px;
+            background: rgba(255, 255, 255, 0.4);
             border: 1px solid rgba(255, 255, 255, 0.7);
-            background: rgba(255, 255, 255, 0.7);
-            color: #495057;
-            border-radius: 12px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
+            border-radius: 6px;
             transition: all 0.2s ease;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
         }
 
-        .btn-generate:hover {
-            background: rgba(255, 255, 255, 0.9);
-            transform: translateY(-1px);
-            box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+        .custom-checkbox input:checked ~ .checkmark {
+            background: rgba(73, 80, 87, 0.85);
+            border-color: rgba(73, 80, 87, 0.9);
         }
 
-        .btn-generate:active {
+        .checkmark::after {
+            content: "";
+            position: absolute;
+            display: none;
+            left: 7px; top: 3px;
+            width: 5px; height: 10px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+
+        .custom-checkbox input:checked ~ .checkmark::after {
+            display: block;
+        }
+
+        .label-text {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #495057;
+            letter-spacing: 0.02em;
+        }
+
+        .action-trigger {
+            position: relative;
+            width: 100%;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.5);
+            color: #212529;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.02);
+            overflow: hidden;
+        }
+
+        .action-trigger::after {
+            content: '';
+            position: absolute;
+            top: -50%; left: -60%;
+            width: 30%; height: 200%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.5) 50%, rgba(255,255,255,0) 100%);
+            transform: rotate(25deg);
+            transition: all 0.5s ease;
+        }
+
+        .action-trigger:hover::after {
+            left: 130%;
+        }
+
+        .action-trigger:hover {
+            background: rgba(255, 255, 255, 0.8);
+            border-color: rgba(255, 255, 255, 0.9);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+        }
+
+        .action-trigger:active {
             transform: translateY(1px);
-            background: rgba(248, 249, 250, 0.8);
+            background: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
         }
     </style>
 </head>
 <body>
 
-    <div class="glass-panel">
-        <h1>hvxz generator</h1>
+    <div class="studio-card">
+        <div class="lang-trigger" id="langBtn">EN</div>
+        <h1 class="app-title" id="titleText">hvxz 亂碼生成器</h1>
         
-        <div class="output-container" id="output">--------</div>
+        <div class="display-container" id="outputField">--------</div>
         
-        <label class="control-group">
-            <input type="checkbox" id="includeSpecial">
-            <span>加入特殊字母符號</span>
-        </label>
+        <div class="config-wrapper">
+            <label class="custom-checkbox">
+                <input type="checkbox" id="vectorToggle">
+                <div class="checkmark"></div>
+                <span class="label-text" id="labelText">加入特殊字母符號</span>
+            </label>
+        </div>
         
-        <button class="btn-generate" id="generateBtn">隨機生成</button>
+        <button class="action-trigger" id="actionBtn">隨機生成</button>
     </div>
 
     <script>
-        const outputEl = document.getElementById('output');
-        const includeSpecialEl = document.getElementById('includeSpecial');
-        const generateBtn = document.getElementById('generateBtn');
+        const outputField = document.getElementById('outputField');
+        const vectorToggle = document.getElementById('vectorToggle');
+        const actionBtn = document.getElementById('actionBtn');
+        const langBtn = document.getElementById('langBtn');
+        const titleText = document.getElementById('titleText');
+        const labelText = document.getElementById('labelText');
 
-        // 基礎字元集：大寫 + 小寫
-        const baseChars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
-        // 特殊字元集
-        const specialChars = '!@#$%^&*()_+-=[]{}|;:,.<>?';
+        const dictionary = {
+            zh: { title: "hvxz 亂碼生成器", label: "加入特殊字母符號", btn: "隨機生成" },
+            en: { title: "hvxz Garbled Generator", label: "Include Special Characters", btn: "Generate" }
+        };
 
-        // 使用 Crypto API 進行高強度加密級隨機抽取
-        function getRandomCharacter(charPool) {
-            const array = new Uint32Array(1);
-            window.crypto.getRandomValues(array);
-            const randomIndex = array[0] % charPool.length;
-            return charPool[randomIndex];
-        }
+        let currentLang = 'zh';
 
-        function generateGarbledText() {
-            let currentPool = baseChars;
+        const poolAlpha = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const poolSymbol = '!@#$%^&*()_+-=[]{}|;:,.<>?';
+
+        function secureSequence(length, appendSymbols) {
+            const combinedPool = appendSymbols ? (poolAlpha + poolSymbol) : poolAlpha;
+            const sourceBytes = new Uint32Array(length);
+            window.crypto.getRandomValues(sourceBytes);
             
-            // 如果勾勾有勾，就把特殊字元融進去
-            if (includeSpecialEl.checked) {
-                currentPool += specialChars;
+            let output = '';
+            for (let i = 0; i < length; i++) {
+                output += combinedPool[sourceBytes[i] % combinedPool.length];
             }
-
-            let result = '';
-            // 嚴格限制每次都是 10 個字
-            for (let i = 0; i < 10; i++) {
-                result += getRandomCharacter(currentPool);
-            }
-
-            // 渲染到畫面上
-            outputEl.textContent = result;
+            return output;
         }
 
-        // 綁定點擊事件
-        generateBtn.addEventListener('click', generateGarbledText);
+        function execute() {
+            outputField.textContent = secureSequence(10, vectorToggle.checked);
+        }
 
-        // 初始化先自動生成一組
-        generateGarbledText();
+        function toggleLanguage() {
+            currentLang = currentLang === 'zh' ? 'en' : 'zh';
+            langBtn.textContent = currentLang === 'zh' ? 'EN' : '中文';
+            titleText.textContent = dictionary[currentLang].title;
+            labelText.textContent = dictionary[currentLang].label;
+            actionBtn.textContent = dictionary[currentLang].btn;
+        }
+
+        actionBtn.addEventListener('click', execute);
+        langBtn.addEventListener('click', toggleLanguage);
+
+        execute();
     </script>
 </body>
 </html>
