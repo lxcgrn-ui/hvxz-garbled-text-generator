@@ -119,6 +119,8 @@
             word-break: break-all;
             box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.02);
             overflow: hidden;
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease;
         }
 
         .display-container::after {
@@ -133,6 +135,11 @@
 
         .display-container:hover::after {
             left: 130%;
+        }
+
+        .display-container:hover {
+            background: rgba(255, 255, 255, 0.45);
+            border-color: rgba(255, 255, 255, 0.7);
         }
 
         .config-wrapper {
@@ -262,6 +269,48 @@
             background: rgba(255, 255, 255, 0.4);
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
         }
+
+        .toast-container {
+            position: fixed;
+            bottom: 32px;
+            left: 32px;
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            padding: 14px 28px;
+            border-radius: 16px;
+            color: #343a40;
+            font-size: 0.9rem;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.05);
+            transform: translateX(-150%);
+            opacity: 0;
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .toast-container.active {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .toast-container::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: g-shine 3s infinite;
+        }
+
+        @keyframes g-shine {
+            0% { left: -100%; }
+            30% { left: 100%; }
+            100% { left: 100%; }
+        }
     </style>
 </head>
 <body>
@@ -283,6 +332,8 @@
         <button class="action-trigger" id="actionBtn">隨機生成</button>
     </div>
 
+    <div class="toast-container" id="toastNotice">已複製到剪貼簿</div>
+
     <script>
         const outputField = document.getElementById('outputField');
         const vectorToggle = document.getElementById('vectorToggle');
@@ -290,13 +341,15 @@
         const langBtn = document.getElementById('langBtn');
         const titleText = document.getElementById('titleText');
         const labelText = document.getElementById('labelText');
+        const toastNotice = document.getElementById('toastNotice');
 
         const dictionary = {
-            zh: { title: "hvxz 亂碼生成器", label: "加入特殊字母符號", btn: "隨機生成" },
-            en: { title: "hvxz Garbled Generator", label: "Include Special Characters", btn: "Generate" }
+            zh: { title: "hvxz 亂碼生成器", label: "加入特殊字母符號", btn: "隨機生成", toast: "已複製到剪貼簿" },
+            en: { title: "hvxz Garbled Generator", label: "Include Special Characters", btn: "Generate", toast: "Copied to clipboard" }
         };
 
         let currentLang = 'zh';
+        let toastTimeout = null;
 
         const poolAlpha = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
         const poolSymbol = '!@#$%^&*()_+-=[]{}|;:,.<>?';
@@ -317,6 +370,21 @@
             outputField.textContent = secureSequence(10, vectorToggle.checked);
         }
 
+        function copyToClipboard() {
+            const targetText = outputField.textContent;
+            if (targetText === '--------') return;
+
+            navigator.clipboard.writeText(targetText).then(() => {
+                toastNotice.textContent = dictionary[currentLang].toast;
+                toastNotice.classList.add('active');
+                
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    toastNotice.classList.remove('active');
+                }, 2500);
+            });
+        }
+
         function toggleLanguage() {
             currentLang = currentLang === 'zh' ? 'en' : 'zh';
             langBtn.textContent = currentLang === 'zh' ? 'EN' : '中文';
@@ -327,6 +395,7 @@
 
         actionBtn.addEventListener('click', execute);
         langBtn.addEventListener('click', toggleLanguage);
+        outputField.addEventListener('click', copyToClipboard);
 
         execute();
     </script>
