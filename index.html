@@ -106,7 +106,7 @@
             border: 1px solid rgba(255, 255, 255, 0.5);
             border-radius: 20px;
             padding: 24px;
-            font-size: 2.2rem;
+            font-size: 1.85rem;
             font-family: "SF Mono", SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
             font-weight: 600;
             min-height: 96px;
@@ -114,13 +114,14 @@
             justify-content: center;
             align-items: center;
             margin-bottom: 36px;
-            color: #212529;
-            letter-spacing: 0.08em;
+            color: #000000;
+            letter-spacing: 0.02em;
             word-break: break-all;
             box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.02);
             overflow: hidden;
             cursor: pointer;
             transition: background 0.2s ease, border-color 0.2s ease;
+            text-align: center;
         }
 
         .display-container::after {
@@ -319,7 +320,7 @@
         <div class="lang-trigger" id="langBtn">中文</div>
         <h1 class="app-title" id="titleText">hvxz Garbled Generator</h1>
         
-        <div class="display-container" id="outputField">--------</div>
+        <div class="display-container" id="outputField">Click button to generate</div>
         
         <div class="config-wrapper">
             <label class="custom-checkbox">
@@ -344,12 +345,13 @@
         const toastNotice = document.getElementById('toastNotice');
 
         const dictionary = {
-            zh: { title: "hvxz 亂碼生成器", label: "加入特殊字母符號", btn: "隨機生成", toast: "已複製到剪貼簿", toggle: "EN" },
-            en: { title: "hvxz Garbled Generator", label: "Include Special Characters", btn: "Generate", toast: "Copied to clipboard", toggle: "中文" }
+            zh: { title: "hvxz 亂碼生成器", label: "加入特殊字母符號", btn: "隨機生成", toast: "已複製到剪貼簿", toggle: "EN", placeholder: "按下按鈕生成亂碼" },
+            en: { title: "hvxz Garbled Generator", label: "Include Special Characters", btn: "Generate", toast: "Copied to clipboard", toggle: "中文", placeholder: "Click button to generate" }
         };
 
         let currentLang = 'en';
         let toastTimeout = null;
+        let hasGenerated = false;
 
         const poolAlpha = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
         const poolSymbol = '!@#$%^&*()_+-=[]{}|;:,.<>?';
@@ -368,11 +370,12 @@
 
         function execute() {
             outputField.textContent = secureSequence(10, vectorToggle.checked);
+            hasGenerated = true;
         }
 
         function copyToClipboard() {
+            if (!hasGenerated) return;
             const targetText = outputField.textContent;
-            if (targetText === '--------') return;
 
             navigator.clipboard.writeText(targetText).then(() => {
                 toastNotice.textContent = dictionary[currentLang].toast;
@@ -386,18 +389,22 @@
         }
 
         function toggleLanguage() {
+            const previousLang = currentLang;
             currentLang = currentLang === 'zh' ? 'en' : 'zh';
+            
             langBtn.textContent = dictionary[currentLang].toggle;
             titleText.textContent = dictionary[currentLang].title;
             labelText.textContent = dictionary[currentLang].label;
             actionBtn.textContent = dictionary[currentLang].btn;
+
+            if (!hasGenerated || outputField.textContent === dictionary[previousLang].placeholder) {
+                outputField.textContent = dictionary[currentLang].placeholder;
+            }
         }
 
         actionBtn.addEventListener('click', execute);
         langBtn.addEventListener('click', toggleLanguage);
         outputField.addEventListener('click', copyToClipboard);
-
-        execute();
     </script>
 </body>
 </html>
